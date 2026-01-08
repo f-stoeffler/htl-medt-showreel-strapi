@@ -1,0 +1,65 @@
+version: '3'
+services:
+  strapi:
+
+    image: gdr.htl-villach.at/stoefflf/strapi-stoefflf:1.0
+    restart: unless-stopped
+
+    networks: 
+      - sys_apps_net
+      - mysql_net
+
+    volumes:
+      - uploads:/opt/app/public/uploads
+ 
+    environment:
+      APP_KEYS: ${APP_KEYS}
+      API_TOKEN_SALT: ${API_TOKEN_SALT}
+      ADMIN_JWT_SECRET: ${ADMIN_JWT_SECRET}
+      JWT_SECRET: ${JWT_SECRET}
+      TRANSFER_TOKEN_SALT: ${TRANSFER_TOKEN_SALT}
+
+      DATABASE_CLIENT: ${DATABASE_CLIENT}
+      DATABASE_HOST: ${DATABASE_HOST}
+      DATABASE_PORT: ${DATABASE_PORT}
+      DATABASE_NAME: ${DATABASE_NAME}
+      DATABASE_USERNAME: ${DATABASE_USERNAME}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+      DATABASE_SSL: ${DATABASE_SSL}
+      HOST: ${HOST}
+
+#     Do not open ports in production, the reverse 
+#     proxy of the container server will publish youre app. 
+#
+#    ports:
+#      - 1337:1337
+
+  mysql:
+    image: mysql:8.1
+    restart: unless-stopped
+
+    networks: 
+      - mysql_net
+      - sys_mysql_net
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DATABASE_PASSWORD}
+      MYSQL_DATABASE: ${DATABASE_NAME}
+      MYSQL_USER: ${DATABASE_USERNAME}
+      MYSQL_PASSWORD: ${DATABASE_PASSWORD}
+      MYSQL_ROOT_HOST: "%"
+
+volumes:
+  mysql_data:
+  uploads:
+
+networks:
+  mysql_net:
+    external: false
+  sys_apps_net:
+    external: true
+  sys_mysql_net:
+    external: true
